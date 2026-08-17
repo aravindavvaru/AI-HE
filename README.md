@@ -571,91 +571,54 @@ python gpucalc.py \
 
 Observe how the model-weight memory remains constant while KV-cache memory changes.
 
-## Project roadmap
+example:
+ python gpucalc.py \
+  mistralai/Mistral-7B-v0.1 \
+  --context 8192 \
+  --concurrency 1 \
+  --dtype bf16
 
-Potential next steps:
+Loading model metadata: mistralai/Mistral-7B-v0.1
 
-```text
-v0.1
-✓ Hugging Face config parsing
-✓ Parameter-count discovery
-✓ Weight-memory calculation
-✓ KV-cache calculation
-✓ MHA/GQA/MQA detection
-✓ GPU-count estimation
+=== Model Architecture ===
+Model:             mistralai/Mistral-7B-v0.1
+Model type:        mistral
+Parameters:        7.24 B
+Layers:            32
+Hidden size:       4096
+Attention heads:   32
+KV heads:          8
+Head dimension:    128
+Attention type:    GQA
+Config dtype:      bfloat16
+Max context:       32768
 
-v0.2
-- Separate weight dtype from KV-cache dtype
-- Validate requested context against model limits
-- Better GPU catalog
-- JSON output mode
-- Better error handling
+=== Inference Configuration ===
+Context:           8192
+Concurrency:       1
+Precision:         bf16
+Bytes / element:   2
 
-v0.3
-- Tensor-parallel awareness
-- Per-GPU memory calculation
-- GPU interconnect awareness
-- NVLink / PCIe considerations
+=== KV Cache Derivation ===
+Formula:
+2 × layers × KV_heads × head_dim × tokens × concurrency × bytes
 
-v0.4
-- vLLM memory modeling
-- gpu_memory_utilization support
-- max_num_batched_tokens
-- block/page allocation considerations
+2 × 32 × 8 × 128 × 8192 × 1 × 2
 
-v0.5
-- Benchmark mode
-- Compare estimated memory with measured VRAM
-- Prediction error reporting
+KV per token:      128.00 KiB
+KV per request:    1.07 GB
+KV total:          1.07 GB
+KV total (GiB):    1.00 GiB
 
-v1.0
-- Throughput estimation
-- TTFT estimation
-- TPOT estimation
-- Cost-per-token modeling
-- GPU recommendation engine
-```
+=== GPU Memory Estimate ===
+Weights:              14.48 GB
+KV Cache:              1.07 GB
+Runtime overhead:      1.56 GB
+--------------------------------------
+Estimated VRAM:       17.11 GB
 
-## Long-term goal
-
-The long-term goal is to evolve GPUCalc from:
-
-```text
-Will this model fit?
-```
-
-into:
-
-```text
-What infrastructure is required
-to serve this model
-for this workload
-at this latency target
-and concurrency level?
-```
-
-That requires understanding the complete path:
-
-```text
-Model architecture
-        ↓
-Memory requirements
-        ↓
-KV-cache behavior
-        ↓
-Inference runtime
-        ↓
-GPU architecture
-        ↓
-Tensor parallelism
-        ↓
-Interconnect
-        ↓
-Batching and scheduling
-        ↓
-Latency / throughput
-        ↓
-Infrastructure cost
-```
-
-GPUCalc is intended to make those relationships measurable rather than treating LLM infrastructure as a black box.
+=== GPU Requirements ===
+H100-80GB   : 1 GPU(s),  21.4% used,   62.9 GB headroom
+H200-141GB  : 1 GPU(s),  12.1% used,  123.9 GB headroom
+A100-80GB   : 1 GPU(s),  21.4% used,   62.9 GB headroom
+L40S-48GB   : 1 GPU(s),  35.7% used,   30.9 GB headroom
